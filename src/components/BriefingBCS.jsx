@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import { nomePais } from '../paises'
+import { LOGO_ESQ, LOGO_DIR } from './bcsBrasoes'
 
 const W=1280,H=720
 const STORAGE='bcs-layout-v1'
@@ -18,8 +19,6 @@ const TITULOS={UNGSC:'UNHQ',UNTMIS:'UNTMIS/UNSOM',DH:'DESMINAGEM HUMANITÁRIA'}
 const NOMES={MINURSO:'Saara Ocidental',MINUSCA:'República Centro-Africana',MONUSCO:'República Democrática do Congo',UNMISS:'Sudão do Sul',UNIFIL:'Líbano',UNFICYP:'Chipre',UNVMC:'Colômbia',UNTMIS:'Somália',UNGSC:'Brindisi – Itália',UNHQ:'Brindisi – Itália',DH:'Colômbia'}
 const GRUPOS=['GMI','GATI','MIADH','CIDES','Não identificado']
 const GRUPOS_NOMES=['Grupo de Monitores Internacionais','Grupo de Assessores Técnicos Internacionais','Missão de Instrutores e Assessores de Desminagem Humanitária','Centro Internacional de Desminagem','Não identificado']
-const LOGO_ESQ='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADkAAABKCAMAAAA2cAzYAAAASFBMVEUFk9vy4gQFBQwSljoBjkTYHxr18/OuiQvkahMdla5lsyamziHbsAobGSGrpxXgXlejsE2eyVCh1O5WrJInJCTrop5koGZftuabXRWbAAAAGHRSTlP//gn/////jf/////2XPf//////4////+QDpO9AAADCklEQVR42p2WjbaCIAyARxqlIqaYvv+b3v2Akgrq3TnBRD422JjB4wHqvgBiRJr3PTEKgMiXej9vino9YvLdPbuOlA64w6eOBt6+D887stMoX6+EXuvn88s9IqHfkDKPCK2BJwQS+++XBr76Czzjl6R3HY1T82YC53VffoXL8VLdc0uiaI0N4A+XQIWeUOWjBC19R7ZZW0j7+Xy0/oiADo1v8ZX0vfaaXcgKAAZNzQwwa2w0PaFKLb8aSNEzv4Tqh5y1ngceZ2UICA/IGvMxCeSKn691QAZZUwawnVnZkDAwx6jXZGQeSPhxkKEteV1W0t0k3UKa27cskNO/bRbZjVYuvc+izKF9kyGL8r9kmUPzZA7NkXVRZBzOkSLVv8lUbC6QidhcIBNbvWLzGD0ny0RscqRtUGqW6XYmoD023FR3s68I5D42l8ldbK6S+1O6TO7Q6za3GXEaz4YuTFGzvsYGK0mvwLmzTChLIetqLVa9wmD3J3mLfnpyiY1zfe96N10nA+pU5D6PVX2WLENYK8sDdqoqN1mLLmAJyO1zjc2kPIs/Ix8DlznbqDAhaSxiRmEnizhIx7MRJ+Q0eDphJpDVGSmnJLPZz+skoxWdD0qj/I5VXG9TJKOhnlYTkQ2mVSAhSUpsXPJbBqaOagLHJpCJmuaM/39rrNQgGqw3Khx9lSdPtuYoE1DUGptf+XjyYY6yL2z86KNhTCvkK0/uUP6bwCSYPLlF2Vkm2zxZbsshO8ukN8qZdEj+xmZSAj3EaO1vidyYZr0xfqmdSU+CsseZsCZIbHIlyWhxmH1R6V8yT0wGEl3Ik2U4YGsgJtnfE1LQj7ICBvLR+ruX3KfEZlrAlRzN9mwbOdtmHa6cMuOWZNSWqXjWvv6FTcakoEWWjCyuJN22Ede0WZtj+0NEqM/9Y9JADEbeEtpiuJYaX6x/dgryBtp2Mz8WNEusxWMNNQGPl+o7Gmx/pm5INDtSTuMnxJdl+iwY2HF7kliCrQliEdtzRySz7TiOnKYjUQfcMRloL4kZKfJc/gBe3Dp40bI/TAAAAABJRU5ErkJggg=='
-const LOGO_DIR='data:image/png;base64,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'
 const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase()
 function grupoDH(r){
  const f=norm(r.funcao_atual),c=norm(r.cidade_desdobramento)
@@ -146,8 +145,8 @@ export default function BriefingBCS(){
    slide.addImage({data:await svgPNG(mapaSvg,2560),x:0,y:0,w:X(W),h:Y(H)})
    rect(0,18,W,52,'#1476AF')
    txt({t:'Ch Mis Paz Av/IGPM / Divisão de Missão de Paz',x:95,y:18,w:1090,h:52,size:28,bold:true,color:'#FFFFFF'})
-   slide.addImage({data:LOGO_ESQ,x:X(30),y:Y(8),w:X(48),h:Y(64)})
-   slide.addImage({data:LOGO_DIR,x:X(1197),y:Y(7),w:X(55),h:Y(65)})
+   slide.addImage({data:LOGO_ESQ,x:X(29.25),y:Y(8),w:X(49.5),h:Y(64)})
+   slide.addImage({data:LOGO_DIR,x:X(1198.35),y:Y(7),w:X(52.3),h:Y(65)})
    for(const c of cards){
     if(c.m.latitude==null||c.m.longitude==null)continue
     const [x1,y1,x2,y2]=seta(c.b,c.m)
@@ -186,8 +185,8 @@ export default function BriefingBCS(){
     <g data-map="true"><rect width={W} height={H} fill="#F3F9FC"/><g clipPath="url(#bcs-mapclip)">{geo?.features?.filter(f=>f.id!=='ATA'&&f.geometry).map((f,i)=><path key={f.id||i} d={poligono(f.geometry)} fill={paises.has(f.id)?'#E8CF37':'#3183CD'} stroke="#A5D9F2" strokeWidth=".7" fillRule="evenodd"/>)}</g></g>
     <rect x="0" y="18" width={W} height="52" fill="#1476AF"/>
     {textoSVG({t:'Ch Mis Paz Av/IGPM / Divisão de Missão de Paz',x:95,y:18,w:1090,h:52,size:28,bold:true,color:'#fff'},'cab')}
-    <image href={LOGO_ESQ} x="30" y="8" width="48" height="64"/>
-    <image href={LOGO_DIR} x="1197" y="7" width="55" height="65"/>
+    <image href={LOGO_ESQ} x="29.25" y="8" width="49.5" height="64"/>
+    <image href={LOGO_DIR} x="1198.35" y="7" width="52.3" height="65"/>
     {cards.filter(c=>c.m.latitude!=null&&c.m.longitude!=null).map(c=>{const [x1,y1,x2,y2]=seta(c.b,c.m);return <line key={c.m.id} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#E92626" strokeWidth="5" markerEnd="url(#bcs-arrow)"/>})}
     {cards.map(c=><g key={c.m.id} onPointerDown={e=>iniciar(e,c)} onPointerMove={mover} onPointerUp={()=>{drag.current=null}} onPointerCancel={()=>{drag.current=null}} style={{cursor:edicao?'grab':'default'}}><rect x={c.b[0]} y={c.b[1]} width={c.b[2]} height={c.b[3]} rx="19" fill={c.fill} stroke={edicao?'#25445E':'#F5F9F3'} strokeWidth="2"/>{c.ls.map(textoSVG)}</g>)}
     {resumoQuadro.map((q,i)=>{const x=8+i*111;return <g key={q.titulo}><rect x={x} y="559" width="109" height="40" fill={q.fundo}/><rect x={x} y="601" width="109" height="66" fill={q.cor}/>{textoSVG({t:q.titulo,x,y:559,w:109,h:40,size:17,color:'#FFFFFF',bold:true},'t')}{q.linhas.map((l,j)=>textoSVG({t:l,x,y:603+j*20,w:109,h:20,size:15},j))}</g>})}
