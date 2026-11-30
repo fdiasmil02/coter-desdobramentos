@@ -148,9 +148,8 @@ export default function BriefingBCSV2(){
    const mapaSvg=svgRef.current.cloneNode(true)
    for(const el of [...mapaSvg.children])if(el.getAttribute('data-map')!=='true'&&el.tagName.toLowerCase()!=='defs')el.remove()
    slide.addImage({data:await svgPNG(mapaSvg,2560),x:0,y:0,w:X(W),h:Y(H)})
-   rect(0,0,W,74,NAVY)
-   txt({t:'Ch Mis Paz Av/IGPM / Divisão de Missão de Paz',x:95,y:5,w:1090,h:42,size:28,bold:true,color:'#FFFFFF'})
-   txt({t:'BRIEFING DE CONSCIÊNCIA SITUACIONAL  •  MISSÕES DE PAZ',x:95,y:45,w:1090,h:22,size:14,bold:true,color:'#BDD7E8'})
+   rect(0,18,W,52,'#1476AF')
+   txt({t:'Ch Mis Paz Av/IGPM / Divisão de Missão de Paz',x:95,y:18,w:1090,h:52,size:28,bold:true,color:'#FFFFFF'})
    slide.addImage({data:LOGO_ESQ,x:X(30),y:Y(8),w:X(48),h:Y(64)})
    slide.addImage({data:LOGO_DIR,x:X(1197),y:Y(7),w:X(55),h:Y(65)})
    for(const c of cards){
@@ -189,9 +188,8 @@ export default function BriefingBCSV2(){
    <svg ref={svgRef} xmlns="http://www.w3.org/2000/svg" viewBox={'0 0 '+W+' '+H} style={{width:'100%',height:'auto',maxHeight:'100vh',fontFamily:'Arial, sans-serif',display:'block',touchAction:edicao?'none':'auto'}} role="img" aria-label="Slide do Briefing de Consciência Situacional">
     <defs><marker id="bcs-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#E92626"/></marker><clipPath id="bcs-mapclip"><rect x="0" y="73" width={W} height="570"/></clipPath></defs>
     <g data-map="true"><rect width={W} height={H} fill="#EAF2F7"/><g clipPath="url(#bcs-mapclip)">{geo?.features?.filter(f=>f.id!=='ATA'&&f.geometry).map((f,i)=><path key={f.id||i} d={poligono(f.geometry)} fill={paises.has(f.id)?'#93B7A6':'#B8CDD9'} stroke="#F1F6F9" strokeWidth=".7" fillRule="evenodd"/>)}</g></g>
-    <rect x="0" y="0" width={W} height="74" fill={NAVY}/>
-    {textoSVG({t:'Ch Mis Paz Av/IGPM / Divisão de Missão de Paz',x:95,y:5,w:1090,h:42,size:28,bold:true,color:'#fff'},'cab')}
-    {textoSVG({t:'BRIEFING DE CONSCIÊNCIA SITUACIONAL  •  MISSÕES DE PAZ',x:95,y:45,w:1090,h:22,size:14,bold:true,color:'#BDD7E8'},'sub')}
+    <rect x="0" y="18" width={W} height="52" fill="#1476AF"/>
+    {textoSVG({t:'Ch Mis Paz Av/IGPM / Divisão de Missão de Paz',x:95,y:18,w:1090,h:52,size:28,bold:true,color:'#fff'},'cab')}
     <image href={LOGO_ESQ} x="30" y="8" width="48" height="64"/>
     <image href={LOGO_DIR} x="1197" y="7" width="55" height="65"/>
     {cards.filter(c=>c.m.latitude!=null&&c.m.longitude!=null).map(c=>{const [x1,y1,x2,y2]=seta(c.b,c.m);return <g key={c.m.id}><line x1={x1} y1={y1} x2={x2} y2={y2} stroke={c.fill} strokeWidth="2.5" strokeLinecap="round"/><circle cx={x2} cy={y2} r="5" fill={c.fill} stroke="#fff" strokeWidth="1.5"/></g>})}
