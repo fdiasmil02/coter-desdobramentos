@@ -6,6 +6,7 @@ import { formatarMesAno } from './formatos'
 import BarraSuperior from './components/BarraSuperior'
 import MapaPublico from './components/MapaPublico'
 import Contadores from './components/Contadores'
+import ModalRetornados from './components/ModalRetornados'
 
 export default function App() {
   const [missoes, setMissoes] = useState([])
@@ -14,6 +15,15 @@ export default function App() {
   const [erro, setErro] = useState(null)
   const [focoMissao, setFocoMissao] = useState(null)
   const [logado, setLogado] = useState(false)
+  const [totalRetornados,setTotalRetornados] = useState(null)
+  const [modalRetornados,setModalRetornados] = useState(false)
+  useEffect(()=>{if(!logado)setModalRetornados(false)},[logado])
+  useEffect(()=>{
+    let ativo=true
+    async function atualizar(){const {data,error}=await supabase.from('vw_retornados_15_dias').select('total').single();if(ativo)setTotalRetornados(error?null:Number(data.total))}
+    atualizar();const timer=setInterval(atualizar,60000);window.addEventListener('focus',atualizar)
+    return()=>{ativo=false;clearInterval(timer);window.removeEventListener('focus',atualizar)}
+  },[])
 
   useEffect(() => {
     let ativo = true
@@ -56,6 +66,9 @@ export default function App() {
           totalMulheres={soma('efetivo_feminino')}
           totalLeaving={soma('efetivo_leaving')}
           totalMissoes={missoes.length}
+          totalRetornados={totalRetornados}
+          logado={logado}
+          aoVerRetornados={()=>setModalRetornados(true)}
         />
 
         {erro && <div className="aviso-erro">Erro ao carregar dados: {erro}</div>}
@@ -107,6 +120,7 @@ export default function App() {
           </section>
         )}
 
+        {logado && modalRetornados && <ModalRetornados aoFechar={()=>setModalRetornados(false)} />}
         <footer className="rodape">
           CCOPAB / Centro Conjunto de Operações de Paz do Brasil • Sistema de Apoio à Decisão Operacional
         </footer>
